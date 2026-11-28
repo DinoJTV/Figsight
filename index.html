@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#1F9D55">
 <title>Figsight · Minifig Box Scanner</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunitosans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face{font-family:"Baloo 2";src:url(fonts/baloo2-800.woff2) format("woff2");font-weight:600 900;font-display:swap}
+  @font-face{font-family:"Nunito Sans";src:url(fonts/nunitosans.woff2) format("woff2");font-weight:200 1000;font-display:swap}
   /*
     VOICE   clean toy-shop app: calm, confident, friendly
     IDEA    a store's shopping app crossed with a collector's checklist
@@ -197,10 +199,171 @@
   .toast.on{transform:translate(-50%,0);opacity:1}
   .toast .ico{width:18px;height:18px;color:#5BE38F}
 
+
+  /* ---------- loading screen: Figsight head drops in, shades slide down ---------- */
+  #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);transition:opacity .35s}
+  #splash.out{opacity:0;pointer-events:none}
+  #splash svg{width:150px;height:150px;overflow:visible}
+  #splash .word{font-family:"Baloo 2","Nunito Sans",system-ui,sans-serif;font-weight:800;font-size:34px;line-height:1;color:var(--ink);opacity:0;animation:fadeup .4s .75s forwards}
+  #splash .word em{font-style:normal;color:var(--green)}
+  .sp-head{transform-origin:75px 140px;animation:drop .6s cubic-bezier(.3,1.5,.5,1) both}
+  .sp-shades{animation:shades .45s .55s cubic-bezier(.3,1.6,.5,1) both}
+  .sp-glint{animation:glint .5s 1.05s ease-out both}
+  .sp-smile{stroke-dasharray:40;stroke-dashoffset:40;animation:smile .3s .9s forwards}
+  @keyframes drop{0%{transform:translateY(-140px) scale(.9)}70%{transform:translateY(0) scaleY(.9) scaleX(1.06)}100%{transform:none}}
+  @keyframes shades{from{transform:translateY(-70px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes glint{from{transform:translateX(-30px);opacity:0}40%{opacity:1}to{transform:translateX(30px);opacity:0}}
+  @keyframes smile{to{stroke-dashoffset:0}}
+  @keyframes fadeup{from{transform:translateY(8px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ================= BRICK THEME =================
+     Building-toy feel in Figsight's own colours: shiny plastic,
+     studs, chunky 3D edges and buttons that click down like a brick. */
+  :root{
+    --bg:#FBF8F1; --line:#ECE5D6; --ink:#1C1F24; --sub:#5F6670; --faint:#A39C8E;
+    --green:#1FA35A; --green-d:#13783F; --green-l:#DDF3E5;
+    --yellow:#FFC81E; --yellow-d:#D9A300; --red:#E5322D; --red-d:#A81F1B; --blue:#1E6FD9; --blue-d:#13509E;
+    --orange:#F28A1A; --orange-l:#FFEBD3; --edge:#E4DCCB;
+    --shadow:0 4px 0 var(--edge),0 10px 24px rgba(60,45,10,.07);
+  }
+  body{font-family:"Nunito Sans",system-ui,sans-serif;font-weight:700;background:var(--bg)}
+  h1,h2,h3,.figname,.brand,.stat b,.btn,.qtext b{font-family:"Baloo 2","Nunito Sans",system-ui,sans-serif;letter-spacing:0}
+  .title{font-size:30px;font-weight:800;line-height:1.1}
+  .sub{font-weight:600}
+
+  /* stud rows (decoration) */
+  .studs{height:12px;background:
+      radial-gradient(circle at 50% 38%,rgba(255,255,255,.55) 0 2.2px,transparent 3px),
+      radial-gradient(circle at 50% 50%,var(--c,var(--green)) 0 6px,var(--cd,var(--green-d)) 6.6px 7.6px,transparent 8.2px);
+    background-size:22px 12px;background-repeat:space no-repeat}
+
+  /* header: a green brick with studs along its edge */
+  header{background:var(--green);border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding-bottom:12px;
+    box-shadow:inset 0 -5px 0 var(--green-d),0 2px 0 rgba(0,0,0,.05)}
+  .brand{color:#fff;font-size:28px;font-weight:800}
+  .brand em{color:var(--yellow)}
+  .brand svg{width:40px;height:40px;background:#fff;border-radius:12px;padding:3px;box-shadow:0 3px 0 var(--green-d)}
+  .pill{background:var(--yellow);color:var(--ink);font-weight:900;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 var(--yellow-d)}
+  main{padding-top:24px}
+
+  /* plastic buttons */
+  .btn{font-weight:800;font-size:19px;border-radius:14px;background:var(--green);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 5px 0 var(--green-d);transition:transform .07s,box-shadow .07s}
+  .btn:hover{background:var(--green)}
+  .btn:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 1px 0 var(--green-d)}
+  .btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--edge)}
+  .btn.ghost:hover{background:#fff}
+  .btn.ghost:active{box-shadow:inset 0 0 0 2px var(--line),0 1px 0 var(--edge)}
+  .btn.stop{background:var(--red);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 5px 0 var(--red-d)}
+  .btn.stop:active{box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 1px 0 var(--red-d)}
+  .btn:disabled{background:var(--green-l);color:var(--green-d);box-shadow:0 5px 0 #BFE3CC}
+  .card{border-radius:18px;box-shadow:var(--shadow)}
+  .note{background:var(--orange-l);box-shadow:0 4px 0 #F3D3AE}
+
+  /* viewfinder: a window in a yellow toy box */
+  .scanbox{border-radius:22px;border:7px solid var(--yellow);box-shadow:0 6px 0 var(--yellow-d),0 14px 30px rgba(60,45,10,.12)}
+  .idle{background:radial-gradient(120% 90% at 50% 15%,#2A2F36 0%,#14171B 75%)}
+  .idle b{font-family:"Baloo 2","Nunito Sans",system-ui,sans-serif;font-size:24px}
+  .target i{border-color:var(--yellow)}
+  .scanline{background:var(--yellow);box-shadow:0 0 14px 2px rgba(255,200,30,.7)}
+  .torch.on{background:var(--yellow)}
+  .quick{border-radius:16px;box-shadow:0 5px 0 var(--edge),0 12px 30px rgba(0,0,0,.35)}
+  .quick img,.quick .qq{background:var(--bg)}
+  .qtext b{font-size:20px;font-weight:800;line-height:1.05}
+  .qadd{border-radius:14px;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 4px 0 var(--green-d)}
+  .qadd:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 1px 0 var(--green-d)}
+  .tag{font-weight:900}
+  .tag.new{background:var(--green);color:#fff}
+  .tag.have{background:var(--yellow);color:var(--ink)}
+  .tag i{background:currentColor}
+
+  /* recent strip */
+  .section{font-family:"Baloo 2","Nunito Sans",system-ui,sans-serif;font-size:20px;font-weight:800;color:var(--ink);margin-top:26px}
+  .section small{font-family:"Nunito Sans",system-ui,sans-serif;font-size:13px}
+  .mini{border-radius:14px;box-shadow:var(--shadow)}
+
+  /* bottom sheet */
+  .pop{background:var(--bg);border-radius:24px 24px 0 0}
+  .grab{width:auto;height:12px;background:transparent;margin:2px 0 14px}
+  .grab::before{content:"";display:block;width:88px;height:12px;margin:0 auto;
+    background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.55) 0 2.2px,transparent 3px),radial-gradient(circle,var(--yellow) 0 6px,var(--yellow-d) 6.6px 7.6px,transparent 8.2px);background-size:22px 12px;background-repeat:space no-repeat}
+  .hero{background:radial-gradient(circle at 50% 40%,#fff 0%,#FFF3C4 100%);border-radius:20px;box-shadow:inset 0 0 0 3px #F6E3A0,0 4px 0 var(--edge)}
+  .figname{font-size:34px;font-weight:800;line-height:1}
+  .chip{background:#fff;box-shadow:inset 0 0 0 2px var(--line);font-weight:800}
+  .chip.g{background:var(--green);color:#fff;box-shadow:none}
+  .pick button{background:#fff;box-shadow:0 3px 0 var(--edge)}
+
+  /* collection */
+  .stats{gap:12px}
+  .stat{position:relative;color:#fff;border-radius:16px;padding:18px 12px 12px;text-align:center;
+    background:var(--c);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 5px 0 var(--cd)}
+  .stat::before{content:"";position:absolute;left:10px;right:10px;top:-9px;height:12px;
+    background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.55) 0 2.2px,transparent 3px),radial-gradient(circle,var(--c) 0 6px,var(--cd) 6.6px 7.6px,transparent 8.2px);background-size:22px 12px;background-repeat:space no-repeat}
+  .stat b{font-size:34px;line-height:1}
+  .stat span{color:rgba(255,255,255,.92);font-weight:800}
+  .stat:nth-child(1){--c:var(--green);--cd:var(--green-d)}
+  .stat:nth-child(2){--c:var(--yellow);--cd:var(--yellow-d)} .stat:nth-child(2),.stat:nth-child(2) span{color:var(--ink)}
+  .stat:nth-child(3){--c:var(--blue);--cd:var(--blue-d)}
+  .searchbox input{border-radius:14px;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--edge);font-weight:700}
+  .series{border-radius:16px;box-shadow:var(--shadow);border-top:8px solid var(--c);overflow:visible;position:relative;margin-top:22px}
+  .series::before{content:"";position:absolute;left:14px;right:14px;top:-17px;height:12px;
+    background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.55) 0 2.2px,transparent 3px),radial-gradient(circle,var(--c) 0 6px,var(--cd) 6.6px 7.6px,transparent 8.2px);background-size:22px 12px;background-repeat:space no-repeat}
+  #collList .series:nth-child(4n+1),#oldList .series:nth-child(4n+1){--c:var(--red);--cd:var(--red-d)}
+  #collList .series:nth-child(4n+2),#oldList .series:nth-child(4n+2){--c:var(--yellow);--cd:var(--yellow-d)}
+  #collList .series:nth-child(4n+3),#oldList .series:nth-child(4n+3){--c:var(--blue);--cd:var(--blue-d)}
+  #collList .series:nth-child(4n+4),#oldList .series:nth-child(4n+4){--c:var(--green);--cd:var(--green-d)}
+  #searchOut .series{--c:var(--green);--cd:var(--green-d)}
+  .series h3{font-family:"Baloo 2","Nunito Sans",system-ui,sans-serif;font-size:20px;font-weight:800}
+  .meter{height:10px;background:#F1ECE1}
+  .meter b{background:var(--c);box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+  .count{font-family:"Baloo 2","Nunito Sans",system-ui,sans-serif;font-size:18px;color:var(--ink)}
+  .count.done{color:var(--green-d)}
+  .fig{background:#fff;border-radius:12px;box-shadow:inset 0 0 0 2px var(--line);padding:8px 8px 10px}
+  .fig:not(.missing){box-shadow:inset 0 0 0 2px #BFE3CC}
+  .fig .n{background:var(--green);box-shadow:0 2px 0 var(--green-d)}
+  .step{border-radius:10px;box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--edge);margin-bottom:3px}
+  .step button{font-weight:900}
+  .step button.plus{background:var(--green);color:#fff}
+  .step button.plus:active,.step button:active{transform:translateY(2px)}
+
+  /* tab bar: studs on top, active tab is a green brick */
+  nav{background:#fff;border-top:0;box-shadow:0 -4px 0 var(--edge);backdrop-filter:none;-webkit-backdrop-filter:none;padding-top:8px}
+  .tabs{gap:8px}
+  .tabs button{font-weight:800;font-size:12.5px;color:var(--sub);border-radius:14px;padding:7px 0}
+  .tabs button.on{background:var(--green);color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 4px 0 var(--green-d)}
+  .toast{background:var(--ink);font-family:"Nunito Sans",system-ui,sans-serif;font-weight:800;box-shadow:0 4px 0 #000}
+  .toast .ico{color:var(--yellow)}
 </style>
 </head>
 <body>
+
+<div id="splash" aria-hidden="true">
+  <svg viewBox="0 0 150 150">
+    <g class="sp-head">
+      <ellipse cx="75" cy="141" rx="42" ry="6" fill="rgba(0,0,0,.08)"/>
+      <!-- white sticker outline -->
+      <rect x="52" y="6" width="46" height="26" rx="8" fill="#fff"/>
+      <rect x="14" y="22" width="122" height="112" rx="38" fill="#fff"/>
+      <!-- stud + head in Figsight green -->
+      <rect x="58" y="12" width="34" height="20" rx="6" fill="#1FA35A"/>
+      <rect x="58" y="12" width="34" height="6" rx="3" fill="#fff" opacity=".25"/>
+      <rect x="20" y="28" width="110" height="100" rx="33" fill="#1FA35A"/>
+      <clipPath id="headclip"><rect x="20" y="28" width="110" height="100" rx="33"/></clipPath><rect x="20" y="112" width="110" height="16" fill="#13783F" opacity=".55" clip-path="url(#headclip)"/>
+      <path d="M34 50c4-10 14-15 26-15" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".35"/>
+      <path class="sp-smile" d="M58 98q17 13 34 0" stroke="#1C1F24" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <g class="sp-shades">
+        <path d="M24 64h102" stroke="#1C1F24" stroke-width="5" stroke-linecap="round"/>
+        <path d="M30 62h38c0 15-7 22-19 22S30 77 30 62z" fill="#1C1F24"/>
+        <path d="M82 62h38c0 15-7 22-19 22S82 77 82 62z" fill="#1C1F24"/>
+        <clipPath id="lens"><path d="M30 62h38c0 15-7 22-19 22S30 77 30 62zM82 62h38c0 15-7 22-19 22S82 77 82 62z"/></clipPath>
+        <g clip-path="url(#lens)"><rect class="sp-glint" x="40" y="55" width="9" height="40" fill="#fff" opacity=".55" transform="skewX(-20)"/><rect class="sp-glint" x="93" y="55" width="9" height="40" fill="#fff" opacity=".55"/></g>
+      </g>
+    </g>
+  </svg>
+  <div class="word">Fig<em>sight</em></div>
+</div>
+<script>setTimeout(()=>{const s=document.getElementById("splash");if(s){s.classList.add("out");setTimeout(()=>s.remove(),400)}},5000)</script>
 
 <!-- icon set: one style, drawn once, reused everywhere -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -812,6 +975,10 @@
   $('#updBtn').onclick = () => checkUpdates(true);
 
   seriesText(); updatePill(); renderRecent(); showChecked();
+  // hide the loading screen once the app is ready (long enough to see the animation)
+  { const sp = document.getElementById('splash'), t0 = performance.now();
+    const hide = () => setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 400); }, Math.max(0, 1500 - (performance.now() - t0)));
+    if (sp) document.readyState === 'complete' ? hide() : window.addEventListener('load', hide, { once: true }); }
   // check for new series once a day (when there's internet)
   if (navigator.onLine !== false && Date.now() - (upd.checked || 0) > 20 * 3600e3) setTimeout(() => checkUpdates(false), 1500);
 

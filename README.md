@@ -46,5 +46,6 @@ Blind boxes are fun until you get your third Koala. **Figsight** reads the squar
 - Box code lists — [le0pard/lego-scanner](https://github.com/le0pard/lego-scanner) (MIT)
 - Older series names and pictures — [Rebrickable](https://rebrickable.com)
 - Code reader — [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT)
+- Fonts — Baloo 2 and Nunito Sans (SIL Open Font License)
 
 <sub>Figsight is an independent, free fan project. It is not made, sponsored or approved by the LEGO Group. LEGO® is a trademark of the LEGO Group.</sub>
