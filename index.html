@@ -323,6 +323,30 @@
   .tabs button.on{background:var(--green);color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 4px 0 var(--green-d)}
   .toast{background:var(--ink);font-family:"Nunito Sans",system-ui,sans-serif;font-weight:800;box-shadow:0 4px 0 #000}
   .toast .ico{color:var(--yellow)}
+  /* ---- holographic 3D tilt on the big figure card ---- */
+  .tiltwrap{perspective:900px}
+  .hero.tilt{transform-style:preserve-3d;will-change:transform;
+    transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .12s ease-out;touch-action:pan-y}
+  .hero.tilt{background:#fff;box-shadow:inset 0 0 0 3px #F3EBD6,0 6px 0 var(--edge),0 18px 34px rgba(60,45,10,.14)}
+  .hero.tilt img{transform:translateZ(46px) scale(.92)}
+  .hero.tilt .tag{transform:translateZ(70px)}
+  .hero .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+    background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.75),rgba(255,255,255,0) 42%),
+      linear-gradient(calc(var(--ry,0deg) * 4 + 115deg),rgba(255,120,200,0) 30%,rgba(255,130,210,.16) 42%,rgba(120,220,255,.18) 50%,rgba(140,255,170,.16) 58%,rgba(255,255,255,0) 70%);
+    mix-blend-mode:soft-light;transform:translateZ(80px)}
+  .hero .shadow3d{position:absolute;left:18%;right:18%;bottom:6px;height:16px;border-radius:50%;background:rgba(60,45,10,.22);filter:blur(6px);
+    transform:translateZ(10px) translateX(calc(var(--ry,0deg) * -1.2)) ;pointer-events:none}
+  .tiltwrap{padding:6px 4px 0}
+  .tilthint{text-align:center;font-size:12px;color:var(--faint);margin:16px 0 0}
+
+  /* ---- collection: figures you own bob gently and sparkle now and then ---- */
+  .fig:not(.missing){overflow:hidden}
+  .fig:not(.missing) img{animation:bob 3.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-1.5deg)}}
+  .fig:not(.missing)::after{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;pointer-events:none;
+    background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));transform:skewX(-18deg);
+    animation:sparkle 6s ease-in-out infinite;animation-delay:var(--d,0s)}
+  @keyframes sparkle{0%,78%{left:-60%}92%,100%{left:130%}}
   .updcard{margin-top:16px}
   .btn.upd{background:var(--blue);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 5px 0 var(--blue-d)}
   .btn.upd:active{box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 1px 0 var(--blue-d)}
@@ -819,7 +843,8 @@
     const have = owned[f.id] || 0;
     pop.innerHTML = `
       <div class="grab"></div>
-      <div class="hero">${tagFor(have)}${pic(f)}</div>
+      <div class="tiltwrap"><div class="hero tilt" id="hero3d">${tagFor(have)}${pic(f)}<div class="shadow3d"></div><div class="glare"></div></div></div>
+      <div class="tilthint">Drag or tilt your phone to look around</div>
       <div class="figname">${esc(f.name)}</div>
       <div class="meta">
         <span class="chip g">${esc(f.series)}</span>
@@ -839,6 +864,52 @@
     };
     $('#nextBtn').onclick = closeSheet;
     $('#wrongBtn').onclick = () => showTeach(scan);
+    tilt3d($('#hero3d'));
+  }
+
+  /* Holographic tilt: follows your finger, or the phone's tilt; sways gently by itself when idle. */
+  let tiltSensor = null;   // latest phone tilt {rx, ry}
+  let tiltAsked = false;
+  function startSensor() {
+    if (tiltAsked) return; tiltAsked = true;
+    const listen = () => window.addEventListener('deviceorientation', e => {
+      if (e.beta == null || e.gamma == null) return;
+      tiltSensor = { rx: Math.max(-18, Math.min(18, -(e.beta - 40) * 0.6)), ry: Math.max(-22, Math.min(22, e.gamma * 0.8)) };
+    });
+    // iPhones ask permission first (only allowed after a tap)
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(() => {});
+    } else listen();
+  }
+  function tilt3d(card) {
+    if (!card) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { card.classList.remove('tilt'); return; }
+    let touch = null, lastInput = 0;
+    const set = (rx, ry) => {
+      card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+      card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+      card.style.setProperty('--gx', (50 + ry * 2.4).toFixed(1) + '%');
+      card.style.setProperty('--gy', (35 - rx * 2.4).toFixed(1) + '%');
+    };
+    const fromPoint = e => {
+      const b = card.getBoundingClientRect();
+      const x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+      touch = { rx: Math.max(-1, Math.min(1, y)) * -22, ry: Math.max(-1, Math.min(1, x)) * 26 };
+      lastInput = performance.now();
+    };
+    card.addEventListener('pointerdown', e => { startSensor(); fromPoint(e); });
+    card.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) fromPoint(e); });
+    card.addEventListener('pointerleave', () => touch = null);
+    card.addEventListener('pointerup', () => { setTimeout(() => touch = null, 600); });
+    startSensor();   // Android: works straight away. iPhone: starts after the first tap.
+    const loop = t => {
+      if (!card.isConnected) return;
+      if (touch) set(touch.rx, touch.ry);
+      else if (tiltSensor && performance.now() - lastInput > 600) set(tiltSensor.rx, tiltSensor.ry);
+      else set(Math.sin(t / 1300) * 6, Math.sin(t / 1700) * 12);   // gentle idle sway
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
   }
 
   function showUnknown(scan) {
@@ -931,9 +1002,9 @@
     doSearch();
   }
   function gridOf(figs, showSeries) {
-    return figs.map(f => {
+    return figs.map((f, i) => {
       const n = owned[f.id] || 0;
-      return `<div class="fig ${n ? '' : 'missing'}">${n ? `<span class="n">${n > 1 ? '×' + n : ico('check', 'ico')}</span>` : ''}
+      return `<div class="fig ${n ? '' : 'missing'}" style="--d:${(-(i * 0.7) % 6).toFixed(1)}s">${n ? `<span class="n">${n > 1 ? '×' + n : ico('check', 'ico')}</span>` : ''}
         ${pic(f, true)}<div class="fname">${esc(f.name)}</div>${showSeries ? `<div class="fser">${esc(f.series)}</div>` : ''}
         <div class="step"><button data-id="${esc(f.id)}" data-d="-1" aria-label="Remove one">${ico('minus')}</button><button class="plus" data-id="${esc(f.id)}" data-d="1" aria-label="Add one">${ico('plus')}</button></div></div>`;
     }).join('');
