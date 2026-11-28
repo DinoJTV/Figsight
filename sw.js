@@ -1,5 +1,5 @@
 // Saves the app on the phone so it still works in a shop with no signal.
-const CACHE = 'figsight-v5';
+const CACHE = 'figsight-v6';
 const PICS = 'figsight-pictures';   // figure pictures from other sites, kept between updates
 const CORE = ['./', 'index.html', 'figures.js', 'oldseries.js', 'lib/zxing-reader.js', 'lib/zxing_reader.wasm', 'manifest.webmanifest', 'icon.svg', 'fonts/baloo2-800.woff2', 'fonts/nunitosans.woff2'];
 const PIC_HOSTS = ['raw.githubusercontent.com', 'cdn.rebrickable.com'];
@@ -27,7 +27,7 @@ self.addEventListener('fetch', e => {
 
   // The app's own files: try the internet first so updates show up, use the saved copy with no signal
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(e.request, { cache: 'no-cache' }).then(r => {   // always ask GitHub if there's a newer version
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
       return r;
     }).catch(() => caches.match(e.request))
