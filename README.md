@@ -1,9 +1,9 @@
 <p align="center">
-  <a href="https://dinojtv.github.io/figsight/"><img src="docs/banner.png" alt="Figsight: know which minifigure is in the box before you buy it" width="100%"></a>
+  <a href="https://dinojtv.github.io/Figsight/"><img src="docs/banner.png" alt="Figsight: know which minifigure is in the box before you buy it" width="100%"></a>
 </p>
 
 <p align="center">
-  <a href="https://dinojtv.github.io/figsight/"><img src="https://img.shields.io/badge/%E2%96%B6%20%20Open%20Figsight-1FA35A?style=for-the-badge" alt="Open Figsight" height="40"></a>
+  <a href="https://dinojtv.github.io/Figsight/"><img src="https://img.shields.io/badge/%E2%96%B6%20%20Open%20Figsight-1FA35A?style=for-the-badge" alt="Open Figsight" height="40"></a>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@ Plus a **tick-off checklist for 43 older series**, all the way back to Series 1 
     <td width="50%" valign="top"><h3>➕ One-tap collecting</h3>Tap <b>+</b> to add a figure. Figsight tells you if it's <i>New for you</i> or how many you already have.</td>
   </tr>
   <tr>
-    <td valign="top"><h3>🔄 Always up to date</h3>Once a day Figsight checks for new series and box codes, and downloads them by itself.</td>
+    <td valign="top"><h3>🔄 Always up to date</h3>Every time you open it with internet, Figsight checks for new series and box codes and downloads them with their pictures. There is also a <b>Check for new series</b> button.</td>
     <td valign="top"><h3>📶 Works in the shop</h3>After your first visit it works with no signal. There's a torch button for dark aisles.</td>
   </tr>
   <tr>
@@ -63,7 +63,7 @@ Plus a **tick-off checklist for 43 older series**, all the way back to Series 1 
 
 ## Get started
 
-1. Open **[dinojtv.github.io/figsight](https://dinojtv.github.io/figsight/)** on your phone.
+1. Open **[dinojtv.github.io/Figsight](https://dinojtv.github.io/Figsight/)** on your phone.
 2. Tap **Start scanning** and allow the camera.
 3. Turn a box over and point at the **square code** next to the barcode. Cover the barcode with your thumb.
 4. Show the next box, and the next.
